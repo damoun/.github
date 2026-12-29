@@ -46,11 +46,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      # Code scanning needs a paid license on private repos, so findings fail the job instead.
+      - name: Run zizmor (private repo)
+        if: github.event.repository.private
+        run: uvx zizmor .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run zizmor
+        if: ${{ !github.event.repository.private }}
         run: uvx zizmor --format sarif . > zizmor.sarif
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        if: ${{ !github.event.repository.private }}
         with:
           sarif_file: zizmor.sarif
           category: zizmor
